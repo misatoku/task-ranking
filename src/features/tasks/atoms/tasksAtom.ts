@@ -2,6 +2,7 @@ import { atom } from "jotai";
 import type { Task } from "../types/task";
 import { loadTasks, saveTasks } from "../../../storage/taskStorage";
 import { createTask } from "../utils/createTask";
+import { getTaskDateKey } from "../utils/taskDate";
 import { arrayMove } from "@dnd-kit/sortable";
 
 export const tasksAtom = atom<Task[]>(loadTasks());
@@ -49,14 +50,6 @@ export const reorderTasksAtom = atom(
     saveTasks(nextTasks);
   },
 );
-
-const getTaskDateKey = (createdAt: string): string => {
-  const date = new Date(createdAt);
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-
-  return `${date.getFullYear()}-${month}-${day}`;
-};
 
 export const reorderTaskGroupsAtom = atom(
   null,
