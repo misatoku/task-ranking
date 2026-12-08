@@ -2,6 +2,7 @@ import { atom } from "jotai";
 import type { Task } from "../types/task";
 import { loadTasks, saveTasks } from "../../../storage/taskStorage";
 import { createTask } from "../utils/createTask";
+import { getTaskDateKey } from "../utils/taskDate";
 import { arrayMove } from "@dnd-kit/sortable";
 
 export const tasksAtom = atom<Task[]>(loadTasks());
@@ -49,14 +50,6 @@ export const reorderTasksAtom = atom(
     saveTasks(nextTasks);
   },
 );
-
-const getTaskDateKey = (createdAt: string): string => {
-  const date = new Date(createdAt);
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-
-  return `${date.getFullYear()}-${month}-${day}`;
-};
 
 export const reorderTaskGroupsAtom = atom(
   null,
@@ -130,4 +123,21 @@ export const deleteTaskGroupAtom = atom(null, (get, set, groupId: string) => {
 
   set(tasksAtom, nextTasks);
   saveTasks(nextTasks);
+});
+
+type DeleteTarget = {
+  type: "task" | "group";
+  id: string;
+  // 確認ポップオーバーを表示する基準のゴミ箱ボタン
+  anchor: HTMLElement;
+};
+
+export const deleteTargetAtom = atom<DeleteTarget | null>(null);
+
+export const confirmDeleteAtom = atom(null, (get, set) => {
+  const target = get(deleteTargetAtom);
+  if (!target) return;
+  if (target.type === "task") set(deletedTaskAtom, target.id);
+  else set(deleteTaskGroupAtom, target.id);
+  set(deleteTargetAtom, null);
 });
