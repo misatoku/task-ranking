@@ -33,6 +33,27 @@ export const addTasksAtom = atom(
   },
 );
 
+// 入力済みのグループの末尾にタスクを1つ追加する
+export const addTaskToGroupAtom = atom(
+  null,
+  (get, set, { groupId, content }: { groupId: string; content: string }) => {
+    const normalizedContent = content.trim();
+    if (!normalizedContent) return;
+
+    const tasks = get(tasksAtom);
+    const lastIndex = tasks.findLastIndex((task) => task.groupId === groupId);
+    if (lastIndex === -1) return;
+
+    // 同じ日付・同じグループに表示されるよう、題名と作成日時はグループに合わせる
+    const { title, createdAt } = tasks[lastIndex];
+    const newTask = createTask(title, normalizedContent, { groupId, createdAt });
+    const nextTasks = tasks.toSpliced(lastIndex + 1, 0, newTask);
+
+    set(tasksAtom, nextTasks);
+    saveTasks(nextTasks);
+  },
+);
+
 export const reorderTasksAtom = atom(
   null,
   (get, set, { activeId, overId }: { activeId: string; overId: string }) => {
