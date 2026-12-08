@@ -131,3 +131,20 @@ export const deleteTaskGroupAtom = atom(null, (get, set, groupId: string) => {
   set(tasksAtom, nextTasks);
   saveTasks(nextTasks);
 });
+
+type DeleteTarget = {
+  type: "task" | "group";
+  id: string;
+  // 確認ポップオーバーを表示する基準のゴミ箱ボタン
+  anchor: HTMLElement;
+};
+
+export const deleteTargetAtom = atom<DeleteTarget | null>(null);
+
+export const confirmDeleteAtom = atom(null, (get, set) => {
+  const target = get(deleteTargetAtom);
+  if (!target) return;
+  if (target.type === "task") set(deletedTaskAtom, target.id);
+  else set(deleteTaskGroupAtom, target.id);
+  set(deleteTargetAtom, null);
+});

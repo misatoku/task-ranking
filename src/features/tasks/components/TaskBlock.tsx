@@ -1,7 +1,7 @@
 import { useSetAtom } from "jotai";
 import { CheckCircle2, Circle, GripVertical, Trash2 } from "lucide-react";
 import type { Task } from "../types/task";
-import { deletedTaskAtom, toggleTaskAtom } from "../atoms/tasksAtom";
+import { deleteTargetAtom, toggleTaskAtom } from "../atoms/tasksAtom";
 import type { CSSProperties } from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
@@ -13,7 +13,7 @@ type TaskBlockProps = {
 
 export function TaskBlock({ task, rank }: TaskBlockProps) {
   const toggleTask = useSetAtom(toggleTaskAtom);
-  const deleteTask = useSetAtom(deletedTaskAtom);
+  const setDeleteTarget = useSetAtom(deleteTargetAtom);
 
   const {
     attributes,
@@ -80,7 +80,13 @@ export function TaskBlock({ task, rank }: TaskBlockProps) {
 
       <button
         type="button"
-        onClick={() => deleteTask(task.id)}
+        onClick={(e) =>
+          setDeleteTarget({
+            type: "task",
+            id: task.id,
+            anchor: e.currentTarget,
+          })
+        }
         aria-label="タスクを削除"
         className="grid h-7 w-7 shrink-0 place-items-center rounded hover:bg-gray-50"
       >

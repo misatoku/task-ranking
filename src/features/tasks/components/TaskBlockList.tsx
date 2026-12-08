@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import type { Task } from "../types/task";
 import {
-  deleteTaskGroupAtom,
+  deleteTargetAtom,
   reorderTaskGroupsAtom,
   reorderTasksAtom,
   tasksAtom,
@@ -107,7 +107,7 @@ const getTaskRanks = (tasks: Task[]) => {
 type SortableTaskBatchProps = {
   batch: TaskBatch;
   taskRanks: Map<string, number>;
-  onDelete: (groupId: string) => void;
+  onDelete: (groupId: string, anchor: HTMLElement) => void;
   onReorderTasks: (activeId: string, overId: string) => void;
 };
 
@@ -150,7 +150,7 @@ function SortableTaskBatch({
         </h2>
         <button
           type="button"
-          onClick={() => onDelete(batch.id)}
+          onClick={(e) => onDelete(batch.id, e.currentTarget)}
           aria-label={`${batch.title}をまとめて削除`}
           className="grid h-7 w-7 shrink-0 place-items-center rounded hover:bg-gray-50"
         >
@@ -188,7 +188,7 @@ export function TaskBlockList({ view }: TaskBlockListProps) {
   const tasks = useAtomValue(tasksAtom);
   const reorderTasks = useSetAtom(reorderTasksAtom);
   const reorderTaskGroups = useSetAtom(reorderTaskGroupsAtom);
-  const deleteTaskGroup = useSetAtom(deleteTaskGroupAtom);
+  const setDeleteTarget = useSetAtom(deleteTargetAtom);
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 3 } }),
     useSensor(KeyboardSensor, {
@@ -252,7 +252,9 @@ export function TaskBlockList({ view }: TaskBlockListProps) {
                       key={batch.id}
                       batch={batch}
                       taskRanks={taskRanks}
-                      onDelete={deleteTaskGroup}
+                      onDelete={(id, anchor) =>
+                        setDeleteTarget({ type: "group", id, anchor })
+                      }
                       onReorderTasks={(activeId, overId) =>
                         reorderTasks({ activeId, overId })
                       }

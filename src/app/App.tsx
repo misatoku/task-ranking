@@ -1,5 +1,6 @@
 import { TaskInput } from "../features/tasks/components/TaskInput";
 import { TaskBlockList } from "../features/tasks/components/TaskBlockList";
+import { DeleteConfirmPopover } from "../features/tasks/components/DeleteConfirmPopover";
 import { Link, Route, Routes, useLocation } from "react-router-dom";
 import { useEffect } from "react";
 import { useSetAtom } from "jotai";
@@ -13,6 +14,7 @@ function TaskListPanel({ view }: TaskListPanelProps) {
   return (
     <div className="min-h-0 flex-1 overflow-y-auto pr-2">
       <TaskBlockList view={view} />
+      <DeleteConfirmPopover />
     </div>
   );
 }
