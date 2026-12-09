@@ -33,6 +33,9 @@ export const addTasksAtom = atom(
   },
 );
 
+// タスク追加欄を開いているグループのID(同時に開けるのは1つだけ)
+export const addingTaskGroupIdAtom = atom<string | null>(null);
+
 // 入力済みのグループの末尾にタスクを1つ追加する
 export const addTaskToGroupAtom = atom(
   null,
