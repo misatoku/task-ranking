@@ -11,6 +11,7 @@ import { Trash2 } from "lucide-react";
 import { deleteTargetAtom, reorderTasksAtom } from "../atoms/tasksAtom";
 import { useDragSensors } from "../hooks/useDragSensors";
 import { toBatchSortableId, type TaskBatch } from "../utils/groupTasks";
+import { AddTaskToGroupInput } from "./AddTaskToGroupInput";
 import { TaskBlock } from "./TaskBlock";
 
 type SortableTaskBatchProps = {
@@ -90,6 +91,8 @@ export function SortableTaskBatch({
           ))}
         </SortableContext>
       </DndContext>
+
+      <AddTaskToGroupInput groupId={batch.id} groupTitle={batch.title} />
     </div>
   );
 }
